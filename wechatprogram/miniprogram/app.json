@@ -1,0 +1,26 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/history/index",
+    "pages/share/entry",
+    "pages/recipe/index",
+    "pages/shopping-list/index",
+    "pages/example/index"
+  ],
+  "window": {
+    "backgroundColor": "#F6F6F6",
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#F6F6F6",
+    "navigationBarTitleText": "云开发 QuickStart",
+    "navigationBarTextStyle": "black",
+    "pageOrientation": "portrait",
+    "resizable": false
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "rpxCalcMaxDeviceWidth": 750,
+  "rpxCalcBaseDeviceWidth": 750,
+  "rpxCalcIncludeWidth": 750
+}
+

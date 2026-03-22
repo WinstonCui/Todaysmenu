@@ -1,0 +1,974 @@
+.page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #FFFFFF;
+  position: relative;
+}
+
+/* 选菜界面左上角入口（点菜历史）
+   按要求：字体缩小，并与标题图片下对齐 */
+.history-entry{
+  position: absolute;
+  left: 30rpx;
+  top: 50%;
+  /* 再向上移一些：比原先再上移 12rpx */
+  transform: translateY(calc(var(--header-h) / 3 - 32rpx));
+  z-index: 30;
+  background: rgba(255,255,255,0.22);
+  border: 2rpx solid rgba(255,255,255,0.38);
+  backdrop-filter: blur(10rpx);
+  /* 稍微放大按钮：增加 padding */
+  padding: 8rpx 12rpx;
+  border-radius: 999rpx;
+
+  /* 关键：让文字在胶囊按钮内上下居中 */
+  display: flex;
+  align-items: center;
+}
+.history-entry-text{
+  color: #fff;
+  /* 稍微放大文字 */
+  font-size: 22rpx;
+  line-height: 22rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  display: block;
+}
+
+/* ===== 头部 ===== */
+.header {
+  position: relative;
+  /* header 橘色区域高度变量：用于标题图按比例占高 */
+  --header-h: 200rpx;
+  height: var(--header-h);
+  padding-top: 0;
+  padding-bottom: 0;
+  font-size: 40rpx;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 2rpx;
+  color: #FFFFFF; /* 白字 */
+  background: #FF8C42; /* 暖橙底 */
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 标题图片：占橘色 header 高度的 2/3 */
+.header-title-img{
+  height: calc(var(--header-h) * 0.7);
+  width: auto;
+  display: block;
+  margin-top: 100rpx;
+}
+
+/* ===== 左上角图标 ===== */
+.top-logo-img {
+  position: absolute;
+  left: 30rpx;
+  bottom: 20rpx;
+  width: auto;
+  height: 80rpx;
+  display: block;
+  z-index: 10;
+}
+
+/* ===== 选择页（不变） ===== */
+.main {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  background: #FFFFFF; /* 白色背景 */
+  overflow: hidden; /* 防止滚动 */
+  justify-content: space-between; /* 让内容区域和进度区域分布 */
+
+  /* 给底部固定条预留空间，避免被遮挡 */
+  padding-bottom: 190rpx;
+  box-sizing: border-box;
+}
+
+/* 中间展示区（黄底） */
+.dish-container {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center; /* 垂直居中 */
+  padding: 20rpx 30rpx;
+  box-sizing: border-box;
+  min-height: 0; /* 允许flex收缩 */
+}
+
+.card-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 20rpx; /* 减少间距 */
+  position: relative;
+  flex-shrink: 0;
+  perspective: 1000rpx; /* 添加透视效果，增强3D悬浮感 */
+}
+
+.card {
+  position: relative;
+  width: calc(100% - 80rpx); /* 与按钮的页边距一致（左右各40rpx） */
+  max-width: none; /* 移除最大宽度限制 */
+  height: 0;
+  padding-bottom: 110%; /* 稍微压缩高度 */
+  background: #fff;
+  border-radius: 64rpx; /* 大幅增加圆角半径 */
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  /* 多层阴影创造强烈悬浮感 */
+  box-shadow: 
+    0 32rpx 100rpx rgba(255, 140, 66, 0.25),
+    0 16rpx 48rpx rgba(255, 140, 66, 0.15),
+    0 8rpx 24rpx rgba(0, 0, 0, 0.1),
+    0 4rpx 12rpx rgba(0, 0, 0, 0.08);
+  transform: translateY(-8rpx) scale(1.02); /* 轻微上浮和放大 */
+  z-index: 1;
+}
+
+.card-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+  transform: scale(1);
+}
+
+/* 卡片触摸时的悬浮效果增强 */
+.card:active {
+  transform: translateY(-12rpx) scale(1.03);
+  box-shadow: 
+    0 40rpx 120rpx rgba(255, 140, 66, 0.3),
+    0 20rpx 60rpx rgba(255, 140, 66, 0.2),
+    0 10rpx 30rpx rgba(0, 0, 0, 0.12),
+    0 5rpx 15rpx rgba(0, 0, 0, 0.1);
+}
+
+.card.enter {
+  animation: cardEnter 680ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+@keyframes cardEnter {
+  0% { 
+    opacity: 0; 
+    transform: translateX(0) translateY(48px) scale(0.72);
+    box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.1);
+  }
+  100% { 
+    opacity: 1; 
+    transform: translateX(0) translateY(-8rpx) scale(1.02);
+    box-shadow: 
+      0 32rpx 100rpx rgba(255, 140, 66, 0.25),
+      0 16rpx 48rpx rgba(255, 140, 66, 0.15),
+      0 8rpx 24rpx rgba(0, 0, 0, 0.1),
+      0 4rpx 12rpx rgba(0, 0, 0, 0.08);
+  }
+}
+
+/* 首次进入滑动提示 - 更明显的提示 */
+.swipe-hint-left,
+.swipe-hint-right {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  pointer-events: none;
+  animation: swipeHintFade 2.5s ease-in-out infinite;
+}
+
+.swipe-hint-left {
+  left: 10rpx;
+}
+
+.swipe-hint-left .swipe-hint-icon {
+  color: rgba(255, 108, 26, 0.7); /* 半透明暖橙色 */
+}
+
+.swipe-hint-right {
+  right: 10rpx;
+}
+
+.swipe-hint-right .swipe-hint-icon {
+  color: rgba(255, 140, 66, 0.7); /* 半透明暖橙色 */
+}
+
+.swipe-hint-icon {
+  font-size: 56rpx;
+  font-weight: 600;
+  text-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.4);
+  background: rgba(255, 255, 255, 0.8); /* 白色半透明背景 */
+  border-radius: 50%;
+  width: 80rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.2);
+  animation: swipeHintPulse 2s ease-in-out infinite;
+}
+
+@keyframes swipeHintFade {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 0.9; }
+}
+
+@keyframes swipeHintPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+.swipe-guide {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 280rpx; /* 位于屏幕底部，在状态栏上方 */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 40rpx;
+  pointer-events: none;
+  animation: guideShow 400ms ease both;
+  z-index: 10;
+}
+
+@keyframes guideShow {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.swipe-guide-left,
+.swipe-guide-right {
+  padding: 12rpx 24rpx;
+  border-radius: 16rpx;
+  font-size: 24rpx;
+  color: #666666; /* 深灰色文字 */
+  background: rgba(255, 255, 255, 0.9); /* 浅色背景 */
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+  letter-spacing: 0.5rpx;
+  font-weight: 500;
+}
+
+.swipe-guide-left {
+  margin-left: 0;
+}
+
+.swipe-guide-right {
+  margin-right: 0;
+}
+
+
+.card-name {
+  text-align: center;
+  font-size: 52rpx; /* 稍微减小字体 */
+  font-weight: 700;
+  padding: 20rpx 20rpx 15rpx; /* 减少padding */
+  margin: 0 auto 20rpx; /* 减少margin */
+  color: #333333;
+  letter-spacing: 1rpx;
+  flex-shrink: 0;
+}
+
+.action-bar {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 40rpx;
+  box-sizing: border-box;
+  gap: 30rpx;
+  flex-shrink: 0;
+  margin-bottom: 20rpx; /* 减少底部间距 */
+  margin-top: 30rpx; /* 向下移动一些 */
+}
+
+.action {
+  flex: 1;
+  height: 100rpx;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50rpx; /* 更加圆润，两侧呈圆弧状 */
+  opacity: 0.95;
+  transform: scale(1);
+  transition: all 0.2s ease;
+  box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.15);
+  border: none; /* 默认无边框，不喜欢按钮会单独设置 */
+}
+
+.action.accept { 
+  background: #FF8C42; /* 实心暖橙色背景 */
+  color: #ffffff;
+  border: none; /* 无边框 */
+  box-shadow: 0 6rpx 16rpx rgba(255, 140, 66, 0.3); /* 暖橙色阴影 */
+}
+
+/* 强制设置爱心/星形图标为白色 - 使用最高优先级的选择器 */
+.action.accept {
+  background: #FF8C42; /* 实心暖橙色背景 */
+  color: #ffffff !important; /* 强制白色 */
+}
+
+/* 确保接受按钮内的所有图标和文字都是白色 */
+.action.accept .action-icon-heart,
+.action.accept text.action-icon-heart,
+.action.accept text[class="action-icon-heart"],
+.action.accept .action-icon-heart[style],
+.action.accept text,
+.action.accept .action-text,
+text.action-icon-heart {
+  color: #ffffff !important; /* 强制白色，确保图标和文字都是白色 */
+}
+
+.action.reject { 
+  background: #ffffff; /* 白色背景 */
+  border: 3rpx solid #FF8C42; /* 暖橙色描边 */
+  color: #FF8C42 !important; /* 暖橙色文字 */
+  box-shadow: 0 6rpx 16rpx rgba(255, 140, 66, 0.2); /* 暖橙色阴影 */
+}
+
+.action.reject .action-icon {
+  color: #FF8C42 !important; /* 暖橙色，确保大叉是暖橙色 */
+}
+
+.action.reject .action-text {
+  color: #FF8C42 !important; /* 确保文字也是暖橙色 */
+}
+
+.action.active {
+  opacity: 1;
+  transform: scale(1.15); /* 放大更多，反馈更明显 */
+  box-shadow: 0 12rpx 32rpx rgba(0, 0, 0, 0.3); /* 增强阴影 */
+  filter: brightness(1.2); /* 增加亮度 */
+}
+
+.action.reject.active {
+  background: #FFF4E6; /* 浅暖橙色背景 */
+  border-color: #FF6B1A; /* 更深的暖橙色描边 */
+  color: #FF6B1A !important;
+  animation: pulse-reject 0.3s ease;
+}
+
+.action.reject.active .action-icon,
+.action.reject.active .action-text {
+  color: #FF6B1A !important;
+}
+
+.action.accept.active {
+  background: #FF6B1A; /* 更深的暖橙色 */
+  animation: pulse-accept 0.3s ease;
+}
+
+@keyframes pulse-reject {
+  0%, 100% { transform: scale(1.15); }
+  50% { transform: scale(1.25); }
+}
+
+@keyframes pulse-accept {
+  0%, 100% { transform: scale(1.15); }
+  50% { transform: scale(1.25); }
+}
+
+.action-icon {
+  font-size: 56rpx; /* 大X符号，与爱心大小一致 */
+  font-weight: 900;
+  line-height: 1;
+  margin-right: 12rpx;
+  color: #ffffff !important; /* 强制白色 */
+}
+
+.action-icon-heart {
+  font-size: 56rpx; /* 爱心大小 */
+  font-weight: 900;
+  line-height: 1;
+  margin-right: 12rpx;
+  color: #ffffff !important; /* 强制白色 */
+}
+
+.action-icon-img {
+  width: 56rpx;
+  height: 56rpx;
+  margin-right: 12rpx;
+  flex-shrink: 0;
+}
+
+/* 确保爱心/星形图标在所有情况下都是白色，与文字颜色一致 */
+.action.accept,
+.action.accept text,
+.action.accept .action-icon-heart,
+text.action-icon-heart,
+.action.accept .action-icon-heart[style],
+.action.accept text[class*="icon"],
+.action.accept .action-text {
+  color: #ffffff !important;
+}
+
+/* 强制覆盖所有可能的颜色继承，但排除子元素避免过度影响 */
+.action.accept .action-icon-heart,
+.action.accept .action-text {
+  color: #ffffff !important;
+}
+
+.action-text {
+  font-size: 32rpx;
+  font-weight: 600;
+  line-height: 1;
+  color: #ffffff; /* 白字 */
+}
+
+.loading {
+  font-size: 16px;
+  color: #666;
+  margin-top: 20px;
+}
+
+.debug {
+  margin-top: 8px;
+  text-align: center;
+  color: #999;
+  font-size: 12px;
+  word-break: break-all;
+  padding: 0 20px;
+}
+
+/* =================================================
+   ✅ 完成页：总结页面新UI
+   ================================================= */
+
+.done-full {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #FFFFFF;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  height: 100vh;
+  max-height: 100vh;
+}
+
+/* 上半部分：标题和卡片 */
+.summary-top {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 12rpx 20rpx 0;
+  box-sizing: border-box;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 提示信息 */
+.summary-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6rpx 12rpx;
+  margin-bottom: 18rpx; /* 原来 30rpx，减少一点给卡片区 */
+  background: rgba(255, 140, 66, 0.15);
+  border-radius: 16rpx;
+  flex-shrink: 0;
+  gap: 8rpx;
+}
+
+.summary-hint-icon {
+  width: 32rpx;
+  height: 32rpx;
+  flex-shrink: 0;
+}
+
+.summary-hint-text {
+  font-size: 26rpx;
+  color: rgba(255, 108, 26, 0.9);
+  line-height: 1.4;
+}
+
+/* 卡片容器 */
+.summary-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  /* 固定三行两列（共6张） */
+  grid-template-rows: repeat(3, 1fr);
+  grid-auto-rows: 1fr;
+
+  gap: 20rpx;
+  row-gap: 24rpx;
+  width: 100%;
+
+  /* 不让父容器用 flex:1 + space-between 去“拉扯”网格 */
+  flex: 1;
+  min-height: 0;
+
+  /* 给底部按钮留出空间，避免最后一行被遮挡/挤出 */
+  padding-bottom: 24rpx;
+  box-sizing: border-box;
+
+  align-content: stretch; /* 三行平均分配高度 */
+  margin-bottom: 0; /* 避免额外外边距把整体顶出屏幕 */
+}
+
+/* 单个卡片 */
+.summary-card {
+  display: flex;
+  flex-direction: column;
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  overflow: hidden;
+  box-shadow: 0 10rpx 28rpx rgba(255, 140, 66, 0.3), 0 4rpx 14rpx rgba(255, 140, 66, 0.2);
+
+  /* 让每张卡片在网格单元中自然撑开 */
+  height: 100%; /* 让卡片填满网格单元，避免某些机型出现行高计算偏差 */
+  min-height: 0;
+
+  border: 2rpx solid rgba(255, 140, 66, 0.3);
+  transition: all 0.3s ease;
+  transform: translateY(-2rpx);
+}
+
+/* 卡片图片容器 - 4:3比例 */
+.summary-card-img-wrapper {
+  width: 100%;
+  height: 0;
+  padding-bottom: 75%; /* 4:3 比例 (3/4 = 0.75) */
+  overflow: hidden;
+  flex-shrink: 0;
+  position: relative;
+}
+
+/* 卡片图片 */
+.summary-card-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 菜名 */
+.summary-card-name {
+  padding: 10rpx 8rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333333;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* 卡片按钮容器 */
+.summary-card-actions {
+  display: flex;
+  gap: 8rpx;
+  padding: 8rpx;
+  flex-shrink: 0;
+}
+
+/* 卡片按钮 */
+.summary-card-btn {
+  flex: 1;
+  min-height: 48rpx;
+  padding: 8rpx 12rpx;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  gap: 8rpx;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.summary-card-btn-icon {
+  font-size: 36rpx;
+  line-height: 1;
+  display: inline-block;
+  color: inherit;
+  font-weight: normal;
+  vertical-align: middle;
+  font-family: Arial, sans-serif;
+}
+
+.summary-card-btn-icon-img {
+  width: 32rpx;
+  height: 32rpx;
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.summary-card-btn-text {
+  font-size: 26rpx;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* 删除按钮 - 暖橙色浅色 */
+.summary-card-btn-delete {
+  background: #FFE5D4;
+  color: #FF6B1A;
+}
+
+.summary-card-btn-delete .summary-card-btn-icon,
+.summary-card-btn-delete .summary-card-btn-text {
+  color: #FF6B1A;
+}
+
+.summary-card-btn-delete:active {
+  background: #FFD4B8;
+  transform: scale(0.95);
+}
+
+/* 替换按钮 - 暖橙色 */
+.summary-card-btn-replace {
+  background: #FF8C42;
+  color: #ffffff;
+}
+
+.summary-card-btn-replace .summary-card-btn-icon,
+.summary-card-btn-replace .summary-card-btn-text {
+  color: #ffffff !important;
+}
+
+.summary-card-btn-replace:active {
+  background: #FF6B1A;
+  transform: scale(0.95);
+}
+
+/* 空卡片 */
+.summary-card-empty {
+  width: 100%;
+  height: 100%;
+  padding-bottom: 0; /* 使用网格行高，不再用比例撑开 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 229, 212, 0.6);
+  border: 2rpx dashed rgba(255, 140, 66, 0.4);
+  border-radius: 20rpx;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.summary-card-empty:active {
+  background: rgba(255, 212, 184, 0.8);
+  border-color: rgba(255, 140, 66, 0.6);
+}
+
+.summary-card-empty-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 80rpx;
+  height: 80rpx;
+  opacity: 0.6;
+}
+
+/* 下半部分：操作按钮区域 */
+.summary-bottom {
+  background: #FFE5D4;
+  padding: 30rpx 30rpx 40rpx;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  z-index: 10;
+  box-shadow: 0 -12rpx 32rpx rgba(255, 140, 66, 0.25), 0 -4rpx 16rpx rgba(255, 140, 66, 0.15);
+  border-top-left-radius: 32rpx;
+  border-top-right-radius: 32rpx;
+  transform: translateY(-8rpx);
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.summary-bottom::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-top-left-radius: 32rpx;
+  border-top-right-radius: 32rpx;
+  box-shadow: inset 0 2rpx 8rpx rgba(255, 255, 255, 0.3);
+  pointer-events: none;
+}
+
+.summary-bottom-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 20rpx;
+}
+
+/* 圆形按钮 */
+.summary-bottom-btn-circle {
+  width: 120rpx;
+  height: 120rpx;
+  min-width: 120rpx;
+  min-height: 120rpx;
+  max-width: 120rpx;
+  max-height: 120rpx;
+  border-radius: 60rpx;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.summary-bottom-btn-circle::after {
+  border: none;
+}
+
+.summary-bottom-btn-circle:active {
+  transform: scale(0.95);
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.15);
+}
+
+.summary-bottom-btn-left {
+  background: #FFFFFF;
+  color: #FF8C42;
+}
+
+.summary-bottom-btn-left .summary-bottom-btn-icon,
+.summary-bottom-btn-left .summary-bottom-btn-label {
+  color: #FF8C42 !important;
+}
+
+.summary-bottom-btn-right {
+  background: #FFFFFF;
+  color: #FF8C42;
+}
+
+.summary-bottom-btn-right .summary-bottom-btn-label {
+  color: #FF8C42;
+}
+
+.summary-bottom-btn-icon {
+  font-size: 36rpx;
+  line-height: 1;
+  margin-bottom: 6rpx;
+  display: inline-block;
+  color: inherit;
+  font-weight: normal;
+  vertical-align: middle;
+  font-family: Arial, sans-serif;
+}
+
+.summary-bottom-btn-icon-img {
+  width: 36rpx;
+  height: 36rpx;
+  margin-bottom: 6rpx;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.summary-bottom-btn-label {
+  font-size: 22rpx;
+  color: #666666;
+  line-height: 1.2;
+  text-align: center;
+  word-break: keep-all;
+  white-space: nowrap;
+}
+
+/* 长条形按钮 */
+.summary-bottom-btn-long {
+  flex: 1;
+  height: 120rpx;
+  line-height: 120rpx;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #ffffff;
+  background: #FF8C42;
+  border-radius: 60rpx;
+  border: none;
+  padding: 0;
+  margin: 0;
+  box-shadow: 0 4rpx 12rpx rgba(255, 140, 66, 0.3);
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.summary-bottom-btn-long::after {
+  border: none;
+}
+
+.summary-bottom-btn-long:active {
+  opacity: 0.9;
+  transform: scale(0.98);
+  box-shadow: 0 2rpx 8rpx rgba(255, 140, 66, 0.25);
+}
+
+.retry-btn-wrapper {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0 40rpx;
+  box-sizing: border-box;
+}
+
+.retry-btn-wrapper .restart-btn {
+  width: 80%;
+  max-width: 600rpx;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  color: #fff;
+  background: rgba(255, 140, 66, 0.9) !important;
+  border-radius: 16rpx;
+  border: none;
+  box-shadow: 0 4rpx 12rpx rgba(255, 140, 66, 0.3);
+  padding: 0;
+  margin: 0;
+}
+
+.restart-btn:active {
+  opacity: 0.8;
+  transform: scale(0.98);
+}
+
+/* ===== 底部选菜进度区 ===== */
+.progress-container {
+  width: 100%;
+  padding: 18rpx 40rpx 26rpx;
+  background: #FFFFFF;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  /* 固定在页面最底部，确保可见 */
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+
+  /* 轻微顶部分隔/阴影，和内容区拉开层次 */
+  border-top: 2rpx solid rgba(0,0,0,0.06);
+  box-shadow: 0 -8rpx 24rpx rgba(0,0,0,0.06);
+}
+
+.progress-row {
+  display: flex;
+  justify-content: center; /* 居中显示 */
+  align-items: center;
+  margin-bottom: 20rpx;
+  gap: 40rpx; /* 荤菜和素菜进度文字中间有间隔 */
+}
+
+.progress-item {
+  display: flex;
+  align-items: center;
+}
+
+.progress-icon {
+  font-size: 40rpx;
+  margin-right: 16rpx;
+}
+
+.progress-text {
+  font-size: 32rpx;
+  font-weight: 500;
+  color: #333333;
+}
+
+.progress-bar-wrapper {
+  margin-top: 15rpx; /* 减少间距 */
+  width: calc(100% - 80rpx); /* 与按钮容器宽度一致（减去左右padding 40rpx * 2） */
+  padding: 0; /* 不需要额外padding，直接与按钮对齐 */
+  box-sizing: border-box;
+  position: relative;
+}
+
+/* 四品类按钮 */
+.category-bar {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16rpx;
+  margin-bottom: 18rpx;
+}
+
+.category-btn {
+  height: 72rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #F7F7F7;
+  border: 2rpx solid rgba(0,0,0,0.08);
+  box-sizing: border-box;
+}
+
+.category-btn.active {
+  background: rgba(255, 140, 66, 0.16);
+  border-color: rgba(255, 140, 66, 0.65);
+}
+
+.category-btn:active {
+  transform: scale(0.98);
+}
+
+.category-btn-text {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+/* 四等分刻度线覆盖层 */
+.progress-quarters {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 12rpx; /* 与 progress-bar-bg 高一致 */
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.progress-quarters .q {
+  width: 2rpx;
+  height: 12rpx;
+  background: rgba(255,255,255,0.85);
+}

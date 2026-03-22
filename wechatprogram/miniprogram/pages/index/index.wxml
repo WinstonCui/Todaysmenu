@@ -1,0 +1,312 @@
+<page-meta root-font-size="system"></page-meta>
+<view class="page">
+
+<!-- 标题 -->
+<view class="header">
+  <image class="top-logo-img" src="/images/icons/logo.svg" mode="aspectFit"></image>
+  <image class="header-title-img" src="/images/Title_JRJY.png" mode="heightFix"></image>
+
+  <!-- 选菜界面左上角入口（与标题同基线） -->
+  <view wx:if="{{!finished}}" class="history-entry" bindtap="onGoHistory">
+    <text class="history-entry-text">点菜历史</text>
+  </view>
+</view>
+
+<!-- 选择中（不变） -->
+<view wx:if="{{!finished}}" class="main">
+  <!-- 中间展示区（黄底） -->
+  <view wx:if="{{currentDish}}" class="dish-container">
+    <!-- 菜品图片 -->
+    <view class="card-wrap">
+      <!-- 首次进入时的滑动提示图标 -->
+      <view wx:if="{{showSwipeGuide}}" class="swipe-hint-left" catchtouchmove="noop">
+        <text class="swipe-hint-icon">←</text>
+      </view>
+      <view wx:if="{{showSwipeGuide}}" class="swipe-hint-right" catchtouchmove="noop">
+        <text class="swipe-hint-icon">→</text>
+      </view>
+      
+      <view
+        class="card {{firstCardAnim ? 'enter' : ''}}"
+        style="transform: translateX({{cardX}}px) rotate({{cardRotate}}deg);"
+        bindtouchstart="onTouchStart"
+        bindtouchmove="onTouchMove"
+        bindtouchend="onTouchEnd"
+      >
+        <image
+          class="card-img"
+          src="{{currentDish.cover_url}}"
+          mode="aspectFill"
+          bindload="onImgLoad"
+          binderror="onImgError"
+        />
+      </view>
+    </view>
+
+    <!-- 菜品名字 -->
+    <view class="card-name">{{currentDish.name}}</view>
+
+    <!-- 左右两个按钮 -->
+    <view class="action-bar">
+      <view class="action reject {{swipeHint==='reject' ? 'active' : ''}}" bindtap="onRejectTap">
+        <image class="action-icon-img" src="/images/icons/dislike.svg" mode="aspectFit"></image>
+        <text class="action-text">不喜欢</text>
+      </view>
+      <view class="action accept {{swipeHint==='accept' ? 'active' : ''}}" bindtap="onAcceptTap">
+        <image class="action-icon-img" src="/images/icons/like.svg" mode="aspectFit"></image>
+        <text class="action-text">喜欢</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading">加载中…</view>
+  <view wx:if="{{errorMsg && !loading}}" class="loading">{{errorMsg}}</view>
+  <view wx:if="{{!currentDish && debugMsg && !loading}}" class="debug">{{debugMsg}}</view>
+  
+  <!-- 候选不足时显示"再来一轮"按钮 -->
+  <view wx:if="{{errorMsg && !loading && !currentDish}}" class="retry-btn-wrapper">
+    <button class="restart-btn" bindtap="onRestart">再来一轮</button>
+  </view>
+</view>
+
+<!-- ✅ 完成页：总结页面 -->
+<view wx:if="{{finished}}" class="done-full">
+  <!-- 上半部分：标题和卡片 -->
+  <view class="summary-top">
+    <!-- 提示信息 -->
+    <view class="summary-hint">
+      <image class="summary-hint-icon" src="/images/icons/hint.svg" mode="aspectFit"></image>
+      <text class="summary-hint-text">点击图片可以显示烹饪菜谱</text>
+    </view>
+    
+    <!-- 六张卡片 - 固定位置显示 -->
+    <view class="summary-cards">
+      <!-- 位置1: 荤菜[0] -->
+      <view class="summary-card">
+        <block wx:if="{{selectedList['荤菜'][0]}}">
+          <view class="summary-card-img-wrapper" bindtap="onOpenRecipe" data-cover_url="{{selectedList['荤菜'][0].cover_url}}" data-name="{{selectedList['荤菜'][0].name}}">
+            <image
+              class="summary-card-img"
+              src="{{selectedList['荤菜'][0].cover_url}}"
+              mode="aspectFill"
+            />
+          </view>
+          <view class="summary-card-name">{{selectedList['荤菜'][0].name}}</view>
+          <view class="summary-card-actions">
+            <view class="summary-card-btn summary-card-btn-delete" bindtap="onDeleteDish" data-type="荤菜" data-index="0">
+              <image class="summary-card-btn-icon-img" src="/images/icons/delete.svg" mode="aspectFit"></image>
+              <text class="summary-card-btn-text">删除</text>
+            </view>
+            <view class="summary-card-btn summary-card-btn-replace" bindtap="onReplaceDish" data-type="荤菜" data-index="0">
+              <image class="summary-card-btn-icon-img" src="/images/icons/replace.svg" mode="aspectFit"></image>
+              <text class="summary-card-btn-text">替换</text>
+            </view>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="summary-card-empty" catchtap="onAddToEmptySlot" data-type="荤菜" data-index="0">
+            <image class="summary-card-empty-icon" src="/images/icons/add.svg" mode="aspectFit"></image>
+          </view>
+        </block>
+      </view>
+
+      <!-- 位置2: 荤菜[1] -->
+      <view class="summary-card">
+        <block wx:if="{{selectedList['荤菜'][1]}}">
+          <view class="summary-card-img-wrapper" bindtap="onOpenRecipe" data-cover_url="{{selectedList['荤菜'][1].cover_url}}" data-name="{{selectedList['荤菜'][1].name}}">
+            <image
+              class="summary-card-img"
+              src="{{selectedList['荤菜'][1].cover_url}}"
+              mode="aspectFill"
+            />
+          </view>
+          <view class="summary-card-name">{{selectedList['荤菜'][1].name}}</view>
+          <view class="summary-card-actions">
+            <view class="summary-card-btn summary-card-btn-delete" bindtap="onDeleteDish" data-type="荤菜" data-index="1">
+              <image class="summary-card-btn-icon-img" src="/images/icons/delete.svg" mode="aspectFit"></image>
+              <text class="summary-card-btn-text">删除</text>
+            </view>
+            <view class="summary-card-btn summary-card-btn-replace" bindtap="onReplaceDish" data-type="荤菜" data-index="1">
+              <image class="summary-card-btn-icon-img" src="/images/icons/replace.svg" mode="aspectFit"></image>
+              <text class="summary-card-btn-text">替换</text>
+            </view>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="summary-card-empty" catchtap="onAddToEmptySlot" data-type="荤菜" data-index="1">
+            <image class="summary-card-empty-icon" src="/images/icons/add.svg" mode="aspectFit"></image>
+          </view>
+        </block>
+      </view>
+
+      <!-- 位置3: 素菜[0] -->
+      <view class="summary-card">
+        <block wx:if="{{selectedList['素菜'][0]}}">
+          <view class="summary-card-img-wrapper" bindtap="onOpenRecipe" data-cover_url="{{selectedList['素菜'][0].cover_url}}" data-name="{{selectedList['素菜'][0].name}}">
+            <image
+              class="summary-card-img"
+              src="{{selectedList['素菜'][0].cover_url}}"
+              mode="aspectFill"
+            />
+          </view>
+          <view class="summary-card-name">{{selectedList['素菜'][0].name}}</view>
+          <view class="summary-card-actions">
+            <view class="summary-card-btn summary-card-btn-delete" bindtap="onDeleteDish" data-type="素菜" data-index="0">
+              <image class="summary-card-btn-icon-img" src="/images/icons/delete.svg" mode="aspectFit"></image>
+              <text class="summary-card-btn-text">删除</text>
+            </view>
+            <view class="summary-card-btn summary-card-btn-replace" bindtap="onReplaceDish" data-type="素菜" data-index="0">
+              <image class="summary-card-btn-icon-img" src="/images/icons/replace.svg" mode="aspectFit"></image>
+              <text class="summary-card-btn-text">替换</text>
+            </view>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="summary-card-empty" catchtap="onAddToEmptySlot" data-type="素菜" data-index="0">
+            <image class="summary-card-empty-icon" src="/images/icons/add.svg" mode="aspectFit"></image>
+          </view>
+        </block>
+      </view>
+
+      <!-- 位置4: 素菜[1] -->
+      <view class="summary-card">
+        <block wx:if="{{selectedList['素菜'][1]}}">
+          <view class="summary-card-img-wrapper" bindtap="onOpenRecipe" data-cover_url="{{selectedList['素菜'][1].cover_url}}" data-name="{{selectedList['素菜'][1].name}}">
+            <image
+              class="summary-card-img"
+              src="{{selectedList['素菜'][1].cover_url}}"
+              mode="aspectFill"
+            />
+          </view>
+          <view class="summary-card-name">{{selectedList['素菜'][1].name}}</view>
+          <view class="summary-card-actions">
+            <view class="summary-card-btn summary-card-btn-delete" bindtap="onDeleteDish" data-type="素菜" data-index="1">
+              <image class="summary-card-btn-icon-img" src="/images/icons/delete.svg" mode="aspectFit"></image>
+              <text class="summary-card-btn-text">删除</text>
+            </view>
+            <view class="summary-card-btn summary-card-btn-replace" bindtap="onReplaceDish" data-type="素菜" data-index="1">
+              <image class="summary-card-btn-icon-img" src="/images/icons/replace.svg" mode="aspectFit"></image>
+              <text class="summary-card-btn-text">替换</text>
+            </view>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="summary-card-empty" catchtap="onAddToEmptySlot" data-type="素菜" data-index="1">
+            <image class="summary-card-empty-icon" src="/images/icons/add.svg" mode="aspectFit"></image>
+          </view>
+        </block>
+      </view>
+      
+      <!-- 位置5: 荤菜[2] -->
+      <view class="summary-card">
+        <block wx:if="{{selectedList['荤菜'][2]}}">
+          <view class="summary-card-img-wrapper" bindtap="onOpenRecipe" data-cover_url="{{selectedList['荤菜'][2].cover_url}}" data-name="{{selectedList['荤菜'][2].name}}">
+            <image
+              class="summary-card-img"
+              src="{{selectedList['荤菜'][2].cover_url}}"
+              mode="aspectFill"
+            />
+          </view>
+          <view class="summary-card-name">{{selectedList['荤菜'][2].name}}</view>
+          <view class="summary-card-actions">
+            <view class="summary-card-btn summary-card-btn-delete" bindtap="onDeleteDish" data-type="荤菜" data-index="2">
+              <image class="summary-card-btn-icon-img" src="/images/icons/delete.svg" mode="aspectFit"></image>
+              <text class="summary-card-btn-text">删除</text>
+            </view>
+            <view class="summary-card-btn summary-card-btn-replace" bindtap="onReplaceDish" data-type="荤菜" data-index="2">
+              <image class="summary-card-btn-icon-img" src="/images/icons/replace.svg" mode="aspectFit"></image>
+              <text class="summary-card-btn-text">替换</text>
+            </view>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="summary-card-empty" catchtap="onAddExtraDish" data-slot-index="0" data-target-type="荤菜" data-target-index="2">
+            <image class="summary-card-empty-icon" src="/images/icons/add.svg" mode="aspectFit"></image>
+          </view>
+        </block>
+      </view>
+
+      <!-- 位置6: 素菜[2] -->
+      <view class="summary-card">
+        <block wx:if="{{selectedList['素菜'][2]}}">
+          <view class="summary-card-img-wrapper" bindtap="onOpenRecipe" data-cover_url="{{selectedList['素菜'][2].cover_url}}" data-name="{{selectedList['素菜'][2].name}}">
+            <image
+              class="summary-card-img"
+              src="{{selectedList['素菜'][2].cover_url}}"
+              mode="aspectFill"
+            />
+          </view>
+          <view class="summary-card-name">{{selectedList['素菜'][2].name}}</view>
+          <view class="summary-card-actions">
+            <view class="summary-card-btn summary-card-btn-delete" bindtap="onDeleteDish" data-type="素菜" data-index="2">
+              <image class="summary-card-btn-icon-img" src="/images/icons/delete.svg" mode="aspectFit"></image>
+              <text class="summary-card-btn-text">删除</text>
+            </view>
+            <view class="summary-card-btn summary-card-btn-replace" bindtap="onReplaceDish" data-type="素菜" data-index="2">
+              <image class="summary-card-btn-icon-img" src="/images/icons/replace.svg" mode="aspectFit"></image>
+              <text class="summary-card-btn-text">替换</text>
+            </view>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="summary-card-empty" catchtap="onAddExtraDish" data-slot-index="1" data-target-type="素菜" data-target-index="2">
+            <image class="summary-card-empty-icon" src="/images/icons/add.svg" mode="aspectFit"></image>
+          </view>
+        </block>
+      </view>
+    </view>
+  </view>
+
+  <!-- 下半部分：操作按钮区域 -->
+  <view class="summary-bottom">
+    <view class="summary-bottom-buttons">
+      <button class="summary-bottom-btn-circle summary-bottom-btn-left" bindtap="onRestart">
+        <image class="summary-bottom-btn-icon-img" src="/images/icons/restart.svg" mode="aspectFit"></image>
+        <text class="summary-bottom-btn-label">再来一轮</text>
+      </button>
+
+      <!-- 中间：一键转发（长按钮） -->
+      <button class="summary-bottom-btn-long" open-type="share" bindtap="onShareClick">一键转发</button>
+
+      <!-- 右侧：生成购物清单（圆按钮） -->
+      <button class="summary-bottom-btn-circle summary-bottom-btn-right" bindtap="onGenerateShoppingList">
+        <image class="summary-bottom-btn-icon-img" src="/images/icons/shopping-list.svg" mode="aspectFit"></image>
+        <text class="summary-bottom-btn-label">备料清单</text>
+      </button>
+    </view>
+  </view>
+</view>
+
+<!-- 底部选菜进度区 -->
+<view class="progress-container" wx:if="{{!finished}}">
+  <!-- 四品类按钮 -->
+  <view class="category-bar">
+    <view class="category-btn {{activeCategory==='荤菜' ? 'active' : ''}}" bindtap="onSelectCategory" data-category="荤菜">
+      <text class="category-btn-text">荤菜</text>
+    </view>
+    <view class="category-btn {{activeCategory==='素菜' ? 'active' : ''}}" bindtap="onSelectCategory" data-category="素菜">
+      <text class="category-btn-text">素菜</text>
+    </view>
+    <view class="category-btn {{activeCategory==='海鲜' ? 'active' : ''}}" bindtap="onSelectCategory" data-category="海鲜">
+      <text class="category-btn-text">海鲜</text>
+    </view>
+    <view class="category-btn {{activeCategory==='汤羹' ? 'active' : ''}}" bindtap="onSelectCategory" data-category="汤羹">
+      <text class="category-btn-text">汤羹</text>
+    </view>
+  </view>
+
+  <!-- 四等分进度条（每选一个菜前进 1/4） -->
+  <view class="progress-bar-wrapper">
+    <view class="progress-bar-bg">
+      <view class="progress-bar-fill" style="width: {{progressPercent}}%"></view>
+    </view>
+    <view class="progress-quarters">
+      <view class="q"></view>
+      <view class="q"></view>
+      <view class="q"></view>
+    </view>
+  </view>
+</view>
+
+
+</view>

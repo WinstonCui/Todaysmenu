@@ -1,0 +1,31 @@
+.page{min-height:100vh;background:#F6F6F6;padding:24rpx;box-sizing:border-box}
+.header{margin-bottom:20rpx}
+.title{font-size:40rpx;font-weight:700;color:#111}
+.picker-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16rpx;padding:12rpx 0 18rpx;background:#F6F6F6}
+.picker-bar__left{font-size:26rpx;color:#555;font-weight:600}
+.picker-bar__right{display:flex;align-items:center}
+.picker-bar__btn{padding:10rpx 18rpx;border-radius:999rpx;background:#FF8C42;color:#fff;font-size:26rpx;line-height:1;font-weight:600;border:none}
+.picker-bar__btn::after{border:none}
+.loading,.error,.empty{padding:24rpx;color:#666}
+.error{color:#d93025}
+.group{margin-top:20rpx}
+.group-title{font-size:28rpx;font-weight:700;color:#333;margin:10rpx 0}
+.record{background:#fff;border-radius:16rpx;padding:18rpx;margin-bottom:14rpx;box-shadow:0 8rpx 22rpx rgba(0,0,0,.06)}
+.record-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12rpx}
+.record-time{font-size:24rpx;color:#666}
+.record-count{font-size:24rpx;color:#666}
+.dishes{display:flex;flex-direction:column;gap:12rpx}
+.dish{display:flex;gap:14rpx;align-items:center}
+
+/* 重复选择：变红底色提示 */
+.dish--duplicate{
+  background: rgba(217, 48, 37, 0.12);
+  border: 2rpx solid rgba(217, 48, 37, 0.35);
+  border-radius: 14rpx;
+  padding: 10rpx 10rpx;
+}
+
+.dish-img{width:110rpx;height:86rpx;border-radius:12rpx;background:#eee}
+.dish-info{display:flex;flex-direction:column}
+.dish-name{font-size:28rpx;color:#222}
+.dish-type{font-size:22rpx;color:#888;margin-top:4rpx}

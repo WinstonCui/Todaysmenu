@@ -1,0 +1,131 @@
+/* pages/share/entry.wxss */
+.page {
+  min-height: 100vh;
+  background: #f6f6f6;
+}
+
+.loading {
+  padding: 40rpx;
+  text-align: center;
+  color: #666;
+  font-size: 32rpx;
+}
+
+.container {
+  padding: 40rpx 20rpx;
+}
+
+.share-content {
+  width: 100%;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.title {
+  display: block;
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 16rpx;
+}
+
+.subtitle {
+  display: block;
+  font-size: 28rpx;
+  color: #999;
+}
+
+.dishes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24rpx;
+  margin-bottom: 40rpx;
+}
+
+.dish-item {
+  background: #fff;
+  border-radius: 16rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease;
+}
+
+.dish-item:active {
+  transform: scale(0.98);
+}
+
+.dish-img {
+  width: 100%;
+  height: 300rpx;
+  display: block;
+}
+
+.dish-name {
+  padding: 20rpx 16rpx 12rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dish-type {
+  padding: 8rpx 16rpx 20rpx;
+  font-size: 24rpx;
+  text-align: center;
+  color: #999;
+}
+
+.dish-type.meat {
+  color: #e74c3c;
+}
+
+.dish-type.veg {
+  color: #2d5016;
+}
+
+.footer-actions {
+  padding: 40rpx 0;
+  display: flex;
+  justify-content: center;
+}
+
+.home-btn {
+  width: 80%;
+  max-width: 600rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  text-align: center;
+  font-size: 32rpx;
+  color: #fff;
+  background: rgba(74, 144, 226, 0.85);
+  border-radius: 16rpx;
+  border: none;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.2);
+}
+
+.home-btn::after {
+  border: none;
+}
+
+.home-btn:active {
+  opacity: 0.8;
+  transform: scale(0.98);
+}
+
+.empty-content {
+  text-align: center;
+  padding: 120rpx 40rpx;
+}
+
+.empty-text {
+  display: block;
+  font-size: 36rpx;
+  color: #666;
+  margin-bottom: 60rpx;
+}

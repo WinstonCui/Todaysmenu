@@ -1,0 +1,46 @@
+.page {
+  min-height: 100vh;
+  background: #000;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  padding: 14px 14px 8px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.status {
+  padding: 18px 14px;
+  color: #bbb;
+}
+
+.status.error {
+  color: #ff6b6b;
+}
+
+.scroll {
+  flex: 1;
+}
+
+.step-item {
+  margin-bottom: 20rpx;
+}
+
+.step-text {
+  padding: 20rpx;
+  font-size: 28rpx;
+  line-height: 1.6;
+  color: #eee;
+  background-color: rgba(255, 255, 255, 0.1);
+  margin-bottom: 10rpx;
+}
+
+.step-img {
+  width: 100%;
+  display: block;
+}
+
+

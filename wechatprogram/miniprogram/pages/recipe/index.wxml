@@ -1,0 +1,14 @@
+<view class="page">
+  <view class="title">{{name}}</view>
+
+  <view wx:if="{{loading}}" class="status">加载中…</view>
+  <view wx:elif="{{errorMsg}}" class="status error">{{errorMsg}}</view>
+
+  <scroll-view wx:else scroll-y class="scroll">
+    <view wx:for="{{steps}}" wx:key="url" class="step-item">
+      <view wx:if="{{item.text}}" class="step-text">{{item.text}}</view>
+      <image class="step-img" src="{{item.url}}" mode="widthFix" />
+    </view>
+  </scroll-view>
+</view>
+

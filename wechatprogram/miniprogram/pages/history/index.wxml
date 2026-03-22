@@ -1,0 +1,51 @@
+<view class="page">
+  <view class="header">
+    <text class="title">点菜记录</text>
+  </view>
+
+  <!-- 顶部右上角：已选统计 + 继续选菜按钮 -->
+  <view class="picker-bar">
+    <view class="picker-bar__left">已选 {{selectedDishes.length}} 道</view>
+    <view class="picker-bar__right">
+      <button class="picker-bar__btn" bindtap="onContinueSelect">继续选菜</button>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading">加载中…</view>
+  <view wx:if="{{!loading && errorMsg}}" class="error">{{errorMsg}}</view>
+
+  <view wx:if="{{!loading && !errorMsg && groups.length === 0}}" class="empty">
+    暂无记录
+  </view>
+
+  <!-- 使用 checkbox-group 的 change 事件作为唯一数据源，避免点击重复触发 -->
+  <checkbox-group bindchange="onDishGroupChange">
+    <view wx:for="{{groups}}" wx:key="date" class="group" wx:for-item="group">
+      <view class="group-title">{{group.date}}</view>
+
+      <view wx:for="{{group.records}}" wx:key="_id" class="record" wx:for-item="record">
+        <view class="record-header">
+          <text class="record-time">{{record.createdAtText}}</text>
+          <text class="record-count">{{record.dishes.length}} 道</text>
+        </view>
+
+        <view class="dishes">
+          <label wx:for="{{record.dishes}}" wx:key="_selectKey" class="dish {{dish.isDuplicate ? 'dish--duplicate' : ''}}" wx:for-item="dish">
+            <checkbox
+              class="dish-check"
+              color="#FF8C42"
+              value="{{dish._selectKey}}"
+              checked="{{dish.checked}}"
+            />
+
+            <image class="dish-img" src="{{dish.cover_url}}" mode="aspectFill" />
+            <view class="dish-info">
+              <text class="dish-name">{{dish.name}}</text>
+              <text class="dish-type">{{dish.type}}</text>
+            </view>
+          </label>
+        </view>
+      </view>
+    </view>
+  </checkbox-group>
+</view>

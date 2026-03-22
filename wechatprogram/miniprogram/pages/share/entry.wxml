@@ -1,0 +1,45 @@
+<!-- pages/share/entry.wxml -->
+<view class="page">
+  <view wx:if="{{loading}}" class="loading">加载中…</view>
+  
+  <view wx:else class="container">
+    <!-- 有分享菜品时显示菜品列表 -->
+    <view wx:if="{{dishes.length > 0}}" class="share-content">
+      <view class="header">
+        <text class="title">分享的菜品</text>
+        <text class="subtitle">点击菜品查看烹饪方法</text>
+      </view>
+      
+      <view class="dishes-grid">
+        <view 
+          wx:for="{{dishes}}" 
+          wx:key="index" 
+          wx:for-item="dish" 
+          wx:for-index="index"
+          class="dish-item"
+          bindtap="onOpenRecipe"
+          data-cover_url="{{dish.cover_url}}"
+          data-name="{{dish.name}}"
+        >
+          <image 
+            class="dish-img" 
+            src="{{dish.cover_url}}" 
+            mode="aspectFill"
+          />
+          <view class="dish-name">{{dish.name}}</view>
+          <view class="dish-type {{dish.type === '荤菜' ? 'meat' : 'veg'}}">{{dish.type}}</view>
+        </view>
+      </view>
+      
+      <view class="footer-actions">
+        <button class="home-btn" bindtap="goToHome">我也要选菜</button>
+      </view>
+    </view>
+    
+    <!-- 没有分享菜品时显示默认内容 -->
+    <view wx:else class="empty-content">
+      <text class="empty-text">欢迎使用小程序</text>
+      <button class="home-btn" bindtap="goToHome">开始选菜</button>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,105 @@
+<!-- pages/shopping-list/index.wxml -->
+<view class="page">
+  <view wx:if="{{loading}}" class="loading">加载中…</view>
+  <view wx:elif="{{errorMsg}}" class="error">{{errorMsg}}</view>
+
+  <view wx:else class="content">
+    <!-- 表格头部 - 固定在顶部 -->
+    <view class="table-header-wrapper">
+      <view class="table-header">
+        <view class="header-cell ingredient-col"></view>
+        <view class="header-cell dish-col" wx:for="{{selectedDishes}}" wx:key="name" wx:for-item="dish" wx:for-index="idx">
+          <image
+            class="dish-cover-header"
+            src="{{dish.cover_url || dish.cover}}"
+            mode="aspectFill"
+            lazy-load="true"
+          />
+          <!-- 兜底：如果没有图片，显示菜名（也可用于无障碍） -->
+          <text wx:if="{{!(dish.cover_url || dish.cover)}}" class="dish-name-header">{{dish.name}}</text>
+        </view>
+        <view class="header-cell total-col">总需求</view>
+      </view>
+      <!-- 双横线分隔 -->
+      <view class="double-line-separator">
+        <view class="line line-top"></view>
+        <view class="line line-bottom"></view>
+      </view>
+    </view>
+
+    <!-- 表格主体 - 可滚动 -->
+    <scroll-view class="table-scroll-view" scroll-y>
+      <!-- 主料标题行 -->
+      <view class="category-header-row main-header">
+        <text class="category-header-text">主料</text>
+      </view>
+      <!-- 主料部分 -->
+      <view class="table-body">
+        <view 
+          wx:for="{{mainIngredients}}" 
+          wx:key="name" 
+          wx:for-index="idx"
+          class="table-row {{item.checked ? 'checked' : ''}}"
+          bindtap="toggleCheck"
+          data-index="{{idx}}"
+          data-category="main"
+        >
+          <view class="table-cell ingredient-col">
+            <text class="cell-text">{{item.name}}</text>
+          </view>
+          <view 
+            class="table-cell dish-col" 
+            wx:for="{{selectedDishes}}" 
+            wx:key="name"
+            wx:for-item="dish"
+            wx:for-index="dishIdx"
+          >
+            <text class="dish-check" wx:if="{{item.dishFlags && item.dishFlags[dishIdx]}}">✓</text>
+          </view>
+          <view class="table-cell total-col">
+            <text class="total-amount">{{item.amount || ''}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 辅料标题行 -->
+      <view class="category-header-row seasoning-header">
+        <text class="category-header-text">辅料</text>
+      </view>
+
+      <!-- 辅料部分 -->
+      <view class="table-body">
+        <view 
+          wx:for="{{seasonings}}" 
+          wx:key="name" 
+          wx:for-index="idx"
+          class="table-row {{item.checked ? 'checked' : ''}}"
+          bindtap="toggleCheck"
+          data-index="{{mainIngredients.length + idx}}"
+          data-category="seasoning"
+        >
+          <view class="table-cell ingredient-col">
+            <text class="cell-text">{{item.name}}</text>
+          </view>
+          <view 
+            class="table-cell dish-col" 
+            wx:for="{{selectedDishes}}" 
+            wx:key="name"
+            wx:for-item="dish"
+            wx:for-index="dishIdx"
+          >
+            <text class="dish-check" wx:if="{{item.dishFlags && item.dishFlags[dishIdx]}}">✓</text>
+          </view>
+          <view class="table-cell total-col">
+            <text class="total-amount">{{item.amount || ''}}</text>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 底部操作栏 -->
+    <view class="footer">
+      <button class="footer-btn" bindtap="goBack">返回</button>
+    </view>
+  </view>
+</view>
